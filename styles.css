@@ -296,3 +296,7 @@ p { margin: 0; }
 .wild img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 20px; }
 .wild figcaption { margin-top: 10px; font-family: var(--serif); font-style: italic; font-size: 19px; }
 .wild-note { margin-top: 16px; font-size: 13px; opacity: 0.65; }
+.bottle-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.bottle-grid figure { margin: 0; }
+.bottle-grid img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 20px; }
+.bottle-grid figcaption { margin-top: 10px; font-family: var(--serif); font-style: italic; font-size: 19px; }

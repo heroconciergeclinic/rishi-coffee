@@ -27,7 +27,7 @@ Rishi Coffee's website (coffeebyrishi.com, served at www.coffeebyrishi.com; DNS 
 
 - Section `#merch` in `index.html`: Sip Happens Tee (olive) and Stay Local Tee (burgundy), $20, washed heavyweight 280gsm 100% cotton, 10 per color (S3 M4 L3).
 - Stock per size lives in `STOCK` in `cart.js`; the "x left" labels and limits update from it. Lower a number by hand when one sells (no live inventory until Shopify).
-- "Seen in the wild" gallery (`.wild`, images/wild-*.jpg): AI-generated lifestyle scenes via Vercel AI Gateway (spacexai/grok-imagine-image works on the free tier), labeled as AI on the page.
+- "The bottles got merch too" strip (`.bottle-grid`, images/bottle-tee*.jpg) and "seen in the wild" gallery (`.wild`, images/wild-*.jpg): AI-generated lifestyle scenes via Vercel AI Gateway (spacexai/grok-imagine-image works on the free tier), labeled as AI on the page.
 
 ## Sign-ups
 
