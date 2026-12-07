@@ -13,6 +13,23 @@ const PRODUCTS = {
   fourpack: { name: 'The 4-Pack', detail: '4 × 12 oz vanilla latte', price: 20, img: 'images/four-pack.jpg' },
 };
 
+// Drop 001 merch: washed heavyweight tees, 10 of each color.
+// STOCK is what's left per size. Lower a number by hand when one sells;
+// a size at 0 shows as sold out.
+const TEES = {
+  'tee-olive': { name: 'Sip Happens Tee', color: 'Olive', price: 20, img: 'images/tee-olive.jpg' },
+  'tee-burgundy': { name: 'Stay Local Tee', color: 'Burgundy', price: 20, img: 'images/tee-burgundy.jpg' },
+};
+const STOCK = {
+  'tee-olive': { S: 3, M: 4, L: 3 },
+  'tee-burgundy': { S: 3, M: 4, L: 3 },
+};
+Object.entries(TEES).forEach(([tee, t]) => {
+  Object.entries(STOCK[tee]).forEach(([size, left]) => {
+    PRODUCTS[`${tee}-${size}`] = { name: t.name, detail: `${t.color} · Size ${size}`, price: t.price, img: t.img, max: left };
+  });
+});
+
 const STORAGE_KEY = 'rishi-cart-v1';
 
 function loadCart() {
@@ -34,6 +51,10 @@ let cart = loadCart();
 // To restock, remove the id here and restore its "Add to cart" button in index.html.
 const SOLD_OUT = ['single', 'fourpack'];
 SOLD_OUT.forEach((id) => { delete cart[id]; });
+Object.keys(cart).forEach((id) => {
+  if (!PRODUCTS[id]) delete cart[id];
+  else if (PRODUCTS[id].max !== undefined) { cart[id] = Math.min(cart[id], PRODUCTS[id].max); if (!cart[id]) delete cart[id]; }
+});
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const money = (n) => '$' + n.toFixed(n % 1 ? 2 : 0);
@@ -59,7 +80,7 @@ function buildDrawer() {
       <div class="drawer-body" id="cart-lines"></div>
       <div class="drawer-foot" id="cart-foot">
         <div class="subtotal"><span>Subtotal</span><span id="cart-subtotal">$0</span></div>
-        <p class="note">Pickup in Streeterville or Lakeview. Keep refrigerated, shake well.</p>
+        <p class="note">Pickup in Streeterville or Lakeview. Lattes: keep refrigerated, shake well.</p>
         <button class="btn btn-dark btn-lg" type="button" id="checkout-btn">Checkout</button>
       </div>
     </aside>
@@ -131,12 +152,42 @@ function toast(message) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
 }
 
+function atLimit(id) {
+  const max = PRODUCTS[id] && PRODUCTS[id].max;
+  return max !== undefined && (cart[id] || 0) >= max;
+}
+
 function addToCart(id) {
-  if (SOLD_OUT.includes(id)) { toast('Sold out! Sign up below for the next drop.'); return; }
+  if (SOLD_OUT.includes(id) || (PRODUCTS[id] && PRODUCTS[id].max === 0)) { toast('Sold out! Sign up below for the next drop.'); return; }
+  if (atLimit(id)) { toast(`That's all we've got in that size!`); openCart(); return; }
   cart[id] = (cart[id] || 0) + 1;
   saveCart();
   renderCart();
   openCart();
+}
+
+function pickSize(btn) {
+  const card = btn.closest('[data-tee]');
+  card.querySelectorAll('[data-size]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+  const add = card.querySelector('.tee-add');
+  add.dataset.add = `${card.dataset.tee}-${btn.dataset.size}`;
+  add.disabled = false;
+  add.textContent = `Add size ${btn.dataset.size} · $${TEES[card.dataset.tee].price}`;
+}
+
+function renderStock() {
+  document.querySelectorAll('[data-tee]').forEach((card) => {
+    const stock = STOCK[card.dataset.tee];
+    let total = 0;
+    card.querySelectorAll('[data-size]').forEach((b) => {
+      const left = stock[b.dataset.size] || 0;
+      total += left;
+      b.querySelector('small').textContent = left ? `${left} left` : 'sold out';
+      b.disabled = !left;
+    });
+    const count = card.querySelector('[data-left]');
+    if (count) count.textContent = total ? `${total} of 10 left` : 'all gone!';
+  });
 }
 
 function checkout() {
@@ -150,6 +201,7 @@ function checkout() {
 document.addEventListener('DOMContentLoaded', () => {
   buildDrawer();
   renderCart();
+  renderStock();
 
   document.addEventListener('click', (e) => {
     const t = e.target.closest('button, a, .overlay');
@@ -157,7 +209,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (t.dataset.add) addToCart(t.dataset.add);
     else if (t.hasAttribute('data-open-cart')) openCart();
     else if (t.hasAttribute('data-close-cart')) closeCart();
-    else if (t.dataset.inc) { cart[t.dataset.inc]++; saveCart(); renderCart(); }
+    else if (t.dataset.size) pickSize(t);
+    else if (t.dataset.inc) { if (atLimit(t.dataset.inc)) { toast(`That's all we've got in that size!`); return; } cart[t.dataset.inc]++; saveCart(); renderCart(); }
     else if (t.dataset.dec) { cart[t.dataset.dec] = Math.max(0, cart[t.dataset.dec] - 1); if (!cart[t.dataset.dec]) delete cart[t.dataset.dec]; saveCart(); renderCart(); }
     else if (t.dataset.remove) { delete cart[t.dataset.remove]; saveCart(); renderCart(); }
     else if (t.id === 'checkout-btn') checkout();

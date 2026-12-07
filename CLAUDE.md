@@ -23,6 +23,11 @@ Rishi Coffee's website (coffeebyrishi.com, served at www.coffeebyrishi.com; DNS 
 - Prices live in `PRODUCTS` in `cart.js` and on the cards in `index.html`; change both.
 - Sold out (Oct 21, 2026): Single and 4-Pack. To restock, remove the id from `SOLD_OUT` in `cart.js` and in `index.html` remove `sold-out` from the card class, the `sold-badge` span and the `restock` link, and restore `<button class="btn btn-dark" type="button" data-add="single|fourpack">Add to cart</button>`.
 
+## Merch (Drop 001)
+
+- Section `#merch` in `index.html`: Sip Happens Tee (olive) and Stay Local Tee (burgundy), $20, washed heavyweight 280gsm 100% cotton, 10 per color (S3 M4 L3).
+- Stock per size lives in `STOCK` in `cart.js`; the "x left" labels and limits update from it. Lower a number by hand when one sells (no live inventory until Shopify).
+
 ## Sign-ups
 
 - The drop form posts to a Google Apps Script web app (`SIGNUP_URL` in `cart.js`), which appends rows to the "Rishi Coffee – Drop Sign-ups" Google Sheet. Script source: `google-apps-script/Code.gs`.
@@ -44,4 +49,5 @@ Rishi Coffee's website (coffeebyrishi.com, served at www.coffeebyrishi.com; DNS 
 
 - `v1.0-launch` branch: the launch version (Oct 19, 2026).
 - `v1.1-saved` branch: adds sign-ups to Google Sheets and privacy/terms pages, before sold out (Oct 21, 2026).
+- `v1.2-saved` branch: before the merch section (Dec 7, 2026).
 - To restore a saved version: reset `main` to that branch and push, or use Instant Rollback on that deployment in Vercel.
