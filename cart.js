@@ -18,7 +18,7 @@ const PRODUCTS = {
 // a size at 0 shows as sold out.
 const TEES = {
   'tee-olive': { name: 'Sip Happens Tee', color: 'Olive', price: 20, img: 'images/tee-olive.jpg' },
-  'tee-burgundy': { name: 'Stay Local Tee', color: 'Burgundy', price: 20, img: 'images/tee-burgundy.jpg' },
+  'tee-burgundy': { name: 'Sip Happens Tee', color: 'Burgundy', price: 20, img: 'images/tee-burgundy.jpg' },
 };
 const STOCK = {
   'tee-olive': { S: 3, M: 4, L: 3 },
